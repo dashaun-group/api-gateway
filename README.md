@@ -1,3 +1,5 @@
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dashaun-group/api-gateway/badge)](https://scorecard.dev/viewer/?uri=github.com/dashaun-group/api-gateway) [![CodeQL](https://github.com/dashaun-group/api-gateway/actions/workflows/codeql.yml/badge.svg)](https://github.com/dashaun-group/api-gateway/actions/workflows/codeql.yml) [![Known Vulnerabilities](https://snyk.io/test/github/dashaun-group/api-gateway/badge.svg)](https://snyk.io/test/github/dashaun-group/api-gateway) [![Security Policy](https://img.shields.io/badge/Security-Policy-blue?logo=github)](https://github.com/dashaun-group/api-gateway/security/policy)
+
 api-gateway is the front door of the insurance platform demo: a Spring
 Cloud Gateway that discovers every downstream service through eureka-server
 and routes /api/** paths to them with load-balanced lb:// routes.
