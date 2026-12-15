@@ -33,18 +33,22 @@ flowchart LR
 
 ## The live dashboard
 
-`GET /` renders the platform dashboard. For every service named in `gateway.services`, the gateway calls `lb://<service>/actuator/info` through a load-balanced `WebClient` and shows:
+`GET /` renders the platform dashboard. It has one row for the gateway itself and one for every service named in `gateway.services`. For each service, the gateway calls `lb://<service>/actuator/info`, `lb://<service>/actuator/metrics/application.ready.time`, and `lb://<service>/actuator/metrics/jvm.memory.used` through a load-balanced `WebClient`. The gateway reads its own row in-process (its `InfoEndpoint` and Micrometer registry), so it does not expose `/actuator/metrics` on its public route.
 
-| Column | Source in `/actuator/info` |
+| Column | Source |
 | :--- | :--- |
-| Service | the name in `gateway.services` |
-| Status | `UP` if the call succeeds within 5 seconds, otherwise `DOWN` |
-| Spring Boot | `spring.boot.version` |
-| Java | `java.version` |
-| Started At | `startup.startedAt`, for example `4:34PM on October 6, 2026` |
-| Uptime | `startup.uptimeSeconds` |
+| Service | the name in `gateway.services`, or `api-gateway` |
+| Status | `UP` if `/actuator/info` answers within 5 seconds, otherwise `DOWN` |
+| Spring Boot | `spring.boot.version` in `/actuator/info` |
+| Java | `java.version` in `/actuator/info` |
+| Startup | the `application.ready.time` metric: how long Spring Boot took to become ready, for example `6.3s` |
+| Memory | the `jvm.memory.used` metric: JVM heap plus non-heap in use, for example `142 MB` |
+| Started At | `startup.startedAt` in `/actuator/info`, for example `4:34PM on October 6, 2026` |
+| Uptime | `startup.uptimeSeconds` in `/actuator/info` |
 
-The page refreshes itself every 10 seconds. When a service is upgraded and pushed again, the dashboard picks up the new Spring Boot and Java versions and a fresh start time without anyone touching the gateway, which is the moment the audience is waiting for.
+A service that answers `/actuator/info` but not the metrics endpoint still shows `UP`, with `-` for Startup and Memory. Both metrics have the same names in Spring Boot 2.7, 3.x, and 4.x, so the columns keep working through an upgrade.
+
+The page refreshes itself every 10 seconds. When a service is upgraded and pushed again, the dashboard picks up the new Spring Boot and Java versions, its startup time and memory use, and a fresh start time without anyone touching the gateway, which is the moment the audience is waiting for.
 
 ## Routes
 
