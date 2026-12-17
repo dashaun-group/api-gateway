@@ -1,7 +1,8 @@
 package com.dashaun.demo.apigateway.web;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.TimeGauge;
@@ -40,7 +41,7 @@ public class GatewayController {
     private static final String MEMORY_USED = "jvm.memory.used";
 
     private final WebClient discoveryClient;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JsonMapper();
     private final List<String> serviceNames;
     private final ZoneId zone;
     private final ObjectProvider<InfoEndpoint> infoEndpoint;
@@ -112,16 +113,16 @@ public class GatewayController {
     private String[] parseInfo(String name, String body, double readySeconds, double memoryBytes) {
         try {
             JsonNode info = objectMapper.readTree(body);
-            String uptimeSeconds = info.at("/startup/uptimeSeconds").asText("-");
+            String uptimeSeconds = info.at("/startup/uptimeSeconds").asString("-");
             return new String[]{
                     name,
                     "UP",
-                    info.at("/spring/boot/version").asText("unknown"),
-                    info.at("/java/version").asText("unknown"),
+                    info.at("/spring/boot/version").asString("unknown"),
+                    info.at("/java/version").asString("unknown"),
                     Double.isNaN(readySeconds) ? "-" : String.format(Locale.US, "%.1fs", readySeconds),
                     Double.isNaN(memoryBytes) ? "-"
                             : String.format(Locale.US, "%d MB", Math.round(memoryBytes / (1024 * 1024))),
-                    info.at("/startup/startedAt").asText("unknown"),
+                    info.at("/startup/startedAt").asString("unknown"),
                     uptimeSeconds.equals("-") ? "-" : uptimeSeconds + "s"};
         } catch (Exception e) {
             return down(name);
@@ -138,7 +139,7 @@ public class GatewayController {
         }
         try {
             for (JsonNode measurement : objectMapper.readTree(body).path("measurements")) {
-                if ("VALUE".equals(measurement.path("statistic").asText())) {
+                if ("VALUE".equals(measurement.path("statistic").asString())) {
                     return measurement.path("value").asDouble(Double.NaN);
                 }
             }
