@@ -1,7 +1,8 @@
 applications:
 - name: api-gateway
   memory: 2G
-  buildpack: java_buildpack
+  buildpacks:
+  - java_buildpack
   path: target/api-gateway-0.0.1-SNAPSHOT.jar
   routes:
   - route: api-gateway.dashaun.group
@@ -10,4 +11,5 @@ applications:
   timeout: 120
   env:
     EUREKA_URL: http://eureka-server.apps.internal:8080/eureka
-    JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 8.0.+ } }'
+    JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 25.+ } }'
+    BP_JVM_VERSION: '25'
