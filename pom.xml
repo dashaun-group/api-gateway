@@ -15,7 +15,7 @@
     <name>api-gateway</name>
     <description>Spring Cloud Gateway front door for the insurance platform</description>
     <properties>
-        <java.version>11</java.version>
+        <java.version>17</java.version>
     </properties>
     <dependencyManagement>
         <dependencies>
