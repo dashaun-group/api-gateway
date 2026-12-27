@@ -1,0 +1,44 @@
+name: deploy
+
+# Deploys to dashaun-group/prod on tetsube after every successful release, or on demand:
+#   gh workflow run deploy -f tag=v1.2.3
+on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to deploy, for example v1.2.3"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v')) }}
+    uses: dashaun-cloud/.github/.github/workflows/cf-deploy-verified.yml@v1.10
+    permissions:
+      contents: read
+      attestations: read
+    with:
+      tag: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+      environment: production
+      foundation: tetsube
+      cf-org: dashaun-group
+      cf-space: prod
+      health-path: /actuator/health
+      chronicle-domain: dashaun.group
+      dtrack-url: ${{ vars.DTRACK_URL || 'https://dependencytrack.dashaun.cloud' }}
+    # Secrets are named because `inherit` does not cross organizations.
+    secrets:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+      NEXUS_URL: ${{ secrets.NEXUS_URL }}
+      CF_API: ${{ secrets.CF_API }}
+      CF_USERNAME: ${{ secrets.CF_USERNAME }}
+      CF_PASSWORD: ${{ secrets.CF_PASSWORD }}
+      DTRACK_API_KEY: ${{ secrets.DTRACK_API_KEY }}
+      CHRONICLE_API_URL: ${{ secrets.CHRONICLE_API_URL }}
+      CHRONICLE_API_KEY: ${{ secrets.CHRONICLE_API_KEY }}

@@ -1,0 +1,42 @@
+name: release
+
+# Advisor Promote pushes the tags. Delegates to the isolated SLSA Build Level 3
+# workflow in dashaun-cloud/.github.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, for example v1.2.3. Run the workflow from that tag."
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    uses: dashaun-cloud/.github/.github/workflows/slsa-maven-release.yml@v1.12
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      packages: write
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+      java-version: "17"
+      version-mode: revision
+      dtrack-url: ${{ vars.DTRACK_URL || 'https://dependencytrack.dashaun.cloud' }}
+    # Secrets are named because `inherit` does not cross organizations.
+    secrets:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+      NEXUS_URL: ${{ secrets.NEXUS_URL }}
+      NEXUS_DEPLOY_USERNAME: ${{ secrets.NEXUS_DEPLOY_USERNAME }}
+      NEXUS_DEPLOY_PASSWORD: ${{ secrets.NEXUS_DEPLOY_PASSWORD }}
+      DTRACK_API_KEY: ${{ secrets.DTRACK_API_KEY }}
